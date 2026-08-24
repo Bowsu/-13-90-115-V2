@@ -1,0 +1,1839 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>統測農業概論第13章農民組織與農業推廣(90-115學年)</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- FontAwesome 圖示 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+    }
+  </style>
+</head>
+<body class="bg-slate-100 min-h-screen text-slate-800">
+
+  <!-- 頂部導覽列 -->
+  <header class="bg-emerald-700 text-white shadow-lg sticky top-0 z-50">
+    <div class="max-w-4xl mx-auto px-4 py-4 flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <i class="fa-solid fa-users text-2xl text-emerald-300"></i>
+        <!-- 抬頭標題用粗體字 -->
+        <h1 class="text-lg md:text-xl font-bold tracking-wide">
+          <b>統測農業概論第13章農民組織與農業推廣(90-115學年)</b>
+        </h1>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-4xl mx-auto px-4 py-8">
+
+    <!-- 1. 設定頁面 (Start View) -->
+    <div id="setup-card" class="bg-white rounded-2xl shadow-md p-6 md:p-8">
+      <div class="text-center mb-8">
+        <span class="bg-emerald-100 text-emerald-800 text-xs font-semibold px-3 py-1 rounded-full">統測歷屆試題庫</span>
+        <h2 class="text-2xl font-bold text-slate-800 mt-3">開始進行測驗</h2>
+        <p class="text-slate-500 text-sm mt-1">本章節共有 <span id="total-questions-count" class="font-semibold text-emerald-600">116</span> 題，請選擇您的測驗模式：</p>
+      </div>
+
+      <div class="space-y-6 max-w-lg mx-auto">
+        <!-- 題數選擇 -->
+        <div>
+          <label class="block text-sm font-semibold text-slate-700 mb-2"><i class="fa-solid fa-list-ol mr-2 text-emerald-600"></i>測驗題數</label>
+          <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+            <button type="button" onclick="setQuestionCount(20, this)" class="count-btn border-2 border-emerald-600 bg-emerald-50 text-emerald-700 py-2 rounded-xl font-semibold hover:bg-emerald-100 transition">20 題</button>
+            <button type="button" onclick="setQuestionCount(40, this)" class="count-btn border-2 border-slate-200 text-slate-600 py-2 rounded-xl font-semibold hover:border-emerald-500 hover:text-emerald-600 transition">40 題</button>
+            <button type="button" onclick="setQuestionCount(50, this)" class="count-btn border-2 border-slate-200 text-slate-600 py-2 rounded-xl font-semibold hover:border-emerald-500 hover:text-emerald-600 transition">50 題</button>
+            <button type="button" onclick="setQuestionCount('all', this)" class="count-btn border-2 border-slate-200 text-slate-600 py-2 rounded-xl font-semibold hover:border-emerald-500 hover:text-emerald-600 transition">全部測驗</button>
+          </div>
+        </div>
+
+        <!-- 出題順序 -->
+        <div>
+          <label class="block text-sm font-semibold text-slate-700 mb-2"><i class="fa-solid fa-shuffle mr-2 text-emerald-600"></i>出題模式</label>
+          <div class="grid grid-cols-2 gap-3">
+            <label class="cursor-pointer border-2 border-emerald-600 bg-emerald-50 text-emerald-800 p-3 rounded-xl flex items-center justify-center space-x-2 font-medium mode-label">
+              <input type="radio" name="orderMode" value="random" checked class="hidden" onchange="updateModeStyle()">
+              <i class="fa-solid fa-dice"></i>
+              <span>隨機選題</span>
+            </label>
+            <label class="cursor-pointer border-2 border-slate-200 text-slate-600 p-3 rounded-xl flex items-center justify-center space-x-2 font-medium mode-label">
+              <input type="radio" name="orderMode" value="sequential" class="hidden" onchange="updateModeStyle()">
+              <i class="fa-solid fa-arrow-down-1-9"></i>
+              <span>依題號順序</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="bg-amber-50 border border-amber-200 rounded-xl p-4 text-xs text-amber-800 flex items-start space-x-2">
+          <i class="fa-solid fa-circle-info mt-0.5 text-amber-600"></i>
+          <div>無論選擇題數多寡，總分滿分皆折算為 <strong>100 分</strong>。</div>
+        </div>
+
+        <!-- 開始按鈕 -->
+        <button onclick="startQuiz()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3.5 rounded-xl shadow-lg shadow-emerald-600/30 transition transform active:scale-95 text-lg flex items-center justify-center space-x-2">
+          <span>開始答題</span>
+          <i class="fa-solid fa-circle-play"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- 2. 答題頁面 (Quiz View) -->
+    <div id="quiz-card" class="bg-white rounded-2xl shadow-md p-6 md:p-8 hidden">
+      <!-- 進度與計分資訊 -->
+      <div class="flex flex-wrap items-center justify-between border-b pb-4 mb-6 gap-2">
+        <div class="flex items-center space-x-2">
+          <span class="text-xs font-bold text-emerald-700 bg-emerald-100 px-2.5 py-1 rounded-md" id="current-index-badge">第 1 / 20 題</span>
+          <span class="text-xs font-semibold text-slate-500 bg-slate-100 px-2.5 py-1 rounded-md" id="question-id-badge">原題號：#1</span>
+        </div>
+        <div class="flex items-center space-x-4 text-sm font-semibold">
+          <div class="text-emerald-600"><i class="fa-solid fa-circle-check mr-1"></i>答對: <span id="correct-count">0</span></div>
+          <div class="text-rose-500"><i class="fa-solid fa-circle-xmark mr-1"></i>答錯: <span id="wrong-count">0</span></div>
+        </div>
+      </div>
+
+      <!-- 進度條 -->
+      <div class="w-full bg-slate-100 rounded-full h-2 mb-6 overflow-hidden">
+        <div id="progress-bar" class="bg-emerald-600 h-2 rounded-full transition-all duration-300" style="width: 0%"></div>
+      </div>
+
+      <!-- 題目內容 -->
+      <div class="mb-6">
+        <h3 id="question-text" class="text-lg md:text-xl font-bold text-slate-800 leading-relaxed mb-4 whitespace-pre-line">
+          題目載入中...
+        </h3>
+
+        <!-- 選項列表 -->
+        <div id="options-container" class="space-y-3">
+          <!-- JS 動態生成 -->
+        </div>
+      </div>
+
+      <!-- 反饋與解析區域 -->
+      <div id="feedback-container" class="hidden my-6 p-4 rounded-xl border">
+        <div class="flex items-center space-x-2 font-bold mb-2 text-base" id="feedback-status">
+          <!-- 狀態標題 -->
+        </div>
+        <div class="text-sm text-slate-700 leading-relaxed bg-white/60 p-3 rounded-lg border border-slate-100 whitespace-pre-line" id="explanation-text">
+          <!-- 解析內容 -->
+        </div>
+      </div>
+
+      <!-- 控制按鈕列 -->
+      <div class="flex justify-between items-center pt-4 border-t">
+        <button id="explanation-btn" onclick="toggleExplanation()" class="hidden text-slate-600 hover:text-emerald-700 text-sm font-semibold px-3 py-2 rounded-lg hover:bg-slate-100 transition flex items-center space-x-1">
+          <i class="fa-solid fa-lightbulb text-amber-500"></i>
+          <span>查看詳細解析</span>
+        </button>
+
+        <button id="next-btn" onclick="nextQuestion()" disabled class="ml-auto bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-300 disabled:cursor-not-allowed text-white font-bold px-6 py-2.5 rounded-xl shadow-md transition flex items-center space-x-2">
+          <span>下一題</span>
+          <i class="fa-solid fa-arrow-right"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- 3. 結算與錯題大鍋菜頁面 (Result View) -->
+    <div id="result-card" class="bg-white rounded-2xl shadow-md p-6 md:p-8 hidden">
+      <!-- 總分卡片 -->
+      <div class="text-center pb-8 border-b">
+        <div class="inline-block p-4 rounded-full bg-emerald-50 mb-3">
+          <i class="fa-solid fa-trophy text-4xl text-emerald-600"></i>
+        </div>
+        <h2 class="text-2xl font-bold text-slate-800">測驗結束！</h2>
+        <p class="text-slate-500 text-sm mt-1">您已完成本次測驗，以下是您的測驗成績：</p>
+
+        <div class="my-6">
+          <div class="text-5xl md:text-6xl font-extrabold text-emerald-600 tracking-tight" id="final-score">0</div>
+          <div class="text-xs font-semibold text-slate-400 mt-1">總分 100 分</div>
+        </div>
+
+        <div class="flex justify-center space-x-6 text-sm">
+          <div class="bg-slate-50 px-4 py-2 rounded-xl border border-slate-100">
+            <span class="text-slate-500">總答題數：</span>
+            <span class="font-bold text-slate-700" id="result-total-num">0</span>
+          </div>
+          <div class="bg-emerald-50 px-4 py-2 rounded-xl border border-emerald-100">
+            <span class="text-emerald-600">答對題數：</span>
+            <span class="font-bold text-emerald-700" id="result-correct-num">0</span>
+          </div>
+          <div class="bg-rose-50 px-4 py-2 rounded-xl border border-rose-100">
+            <span class="text-rose-600">答錯題數：</span>
+            <span class="font-bold text-rose-700" id="result-wrong-num">0</span>
+          </div>
+        </div>
+
+        <button onclick="resetQuiz()" class="mt-6 bg-slate-800 hover:bg-slate-900 text-white font-bold px-6 py-2.5 rounded-xl shadow transition inline-flex items-center space-x-2">
+          <i class="fa-solid fa-rotate-right"></i>
+          <span>重新測驗</span>
+        </button>
+      </div>
+
+      <!-- 錯題大鍋菜區域 -->
+      <div class="pt-8">
+        <div class="flex items-center space-x-2 mb-6">
+          <i class="fa-solid fa-utensils text-rose-500 text-xl"></i>
+          <h3 class="text-xl font-bold text-slate-800">錯題大鍋菜 (錯題彙整)</h3>
+        </div>
+
+        <!-- 錯題清單 -->
+        <div id="wrong-questions-container" class="space-y-6">
+          <!-- 由 JS 動態產生 -->
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <script>
+    // 內嵌完整 116 題農民組織與農業推廣題庫 JSON
+    const rawQuestions = [
+  {
+    "id": 1,
+    "question": "鄉鎮農會的理事長是經由下列那種方式產生?",
+    "options": {
+      "A": "縣農會派任",
+      "B": "理事互選",
+      "C": "會員直接選出",
+      "D": "會員代表選出"
+    },
+    "answer": "B",
+    "explanation": "依《農會法》規定，農會理事長係由理事會之「理事互選」產生；會員代表選出理事與監事，理事再互選出理事長。"
+  },
+  {
+    "id": 2,
+    "question": "下列有關我國四健會的敘述,何者錯誤?",
+    "options": {
+      "A": "四健會源自於我國,於民國41年創立",
+      "B": "四健會的英文為4-H Club",
+      "C": "四健會會員工作的中心為「作業」",
+      "D": "四健會的精神是民主思想及科學方法"
+    },
+    "answer": "A",
+    "explanation": "四健會（4-H Club）源自於「美國」，我國係於民國 41 年（1952 年）由美援時期引進成立，非發源於我國。"
+  },
+  {
+    "id": 3,
+    "question": "下列有關農業合作社的敘述,何者錯誤?",
+    "options": {
+      "A": "合作社屬於法人",
+      "B": "合作社社員包括個人社員和法人社員",
+      "C": "若干合作社可聯合組成「合作社聯合社」,若干聯合社並可再組織聯合社",
+      "D": "合作農場不屬於農業合作社"
+    },
+    "answer": "D",
+    "explanation": "合作農場係由農民依《合作社法》共同組織之農業生產合作社，屬於農業合作社的一種。"
+  },
+  {
+    "id": 4,
+    "question": "下列何者為目前(民國九十年)我國行政院農業委員會所屬七個農業改良場?",
+    "options": {
+      "A": "台北區、桃園區、台中區、台南區、高雄區、花蓮區和台東區",
+      "B": "台北區、桃園區、台中區、嘉義區、台南區、高雄區和花蓮區",
+      "C": "桃園區、台中區、苗栗區、台南區、高雄區、花蓮區和台東區",
+      "D": "桃園區、台中區、嘉義區、台南區、高雄區、花蓮區和台東區"
+    },
+    "answer": "C",
+    "explanation": "臺灣現行 7 個區域農業改良場為：桃園區、苗栗區、臺中區、臺南區、高雄區、花蓮區及臺東區農業改良場。"
+  },
+  {
+    "id": 5,
+    "question": "下列何者為農業政策制定的程序?",
+    "options": {
+      "A": "法律公佈→法律案提出→法律案議決→法律案簽署(裁決)",
+      "B": "法律公佈→法律案簽署(裁決)→法律案提出→法律案議決",
+      "C": "法律案提出→法律案簽署(裁決)→法律案議決→法律公佈",
+      "D": "法律案提出→法律案議決→法律案簽署(裁決)→法律公佈"
+    },
+    "answer": "D",
+    "explanation": "標準法案立法程序為：行政或立法機關提出法律案 → 立法院審議議決 → 總統簽署（裁決） → 總統公布實施。"
+  },
+  {
+    "id": 6,
+    "question": "我國負責全國農業政策制定的最高農業行政機構,隸屬於行政院那一個單位?",
+    "options": {
+      "A": "經濟部",
+      "B": "內政部",
+      "C": "農業委員會",
+      "D": "財政部"
+    },
+    "answer": "C",
+    "explanation": "我國中央最高農業行政主管機關原為行政院農業委員會（現已升格為「農業部」），直屬於行政院。"
+  },
+  {
+    "id": 7,
+    "question": "下列有關農業推廣的敘述,何者錯誤?",
+    "options": {
+      "A": "農業推廣具有教育、社會及經濟性的功能",
+      "B": "農學海洋院校設有農業推廣單位",
+      "C": "區農業改良場設有農業推廣中心",
+      "D": "鄉鎮農會設有推廣股,但不執行農業推廣工作"
+    },
+    "answer": "D",
+    "explanation": "基層鄉鎮市區農會設有推廣部/推廣股，是第一線直接對農民執行農業推廣、四健會與家政教育的核心組織。"
+  },
+  {
+    "id": 8,
+    "question": "「農民針對特定問題提出詢問,推廣人員提供具有科學研究依據的資訊給農民,並協助農民解決問題。」此屬於那一種推廣方式?",
+    "options": {
+      "A": "服務",
+      "B": "教育",
+      "C": "諮詢",
+      "D": "支援"
+    },
+    "answer": "C",
+    "explanation": "針對農民提出的個別技術或經營疑義，由專業推廣人員提供科學依據之解答與輔導，屬於「諮詢（Consultation）」推廣方式。"
+  },
+  {
+    "id": 9,
+    "question": "魚塭主人若加入漁會,應屬於那一種會員?",
+    "options": {
+      "A": "甲類會員",
+      "B": "乙類會員",
+      "C": "贊助會員",
+      "D": "團體會員"
+    },
+    "answer": "B",
+    "explanation": "依《漁會法》規定，僱用他人從事漁業經營之魚塭主或漁船主，屬於「乙類會員」；親自從事漁業勞動之漁民則為甲類會員。"
+  },
+  {
+    "id": 10,
+    "question": "一戶農家有4個小孩,都滿20歲以上,該戶農家可以加入農會成為會員的有多少人?",
+    "options": {
+      "A": "1人",
+      "B": "2人",
+      "C": "3人",
+      "D": "4人"
+    },
+    "answer": "A",
+    "explanation": "依《農會法》規定，基層農會之個人正會員，「每戶以一人為限」。"
+  },
+  {
+    "id": 11,
+    "question": "依「農村青年中短期專業訓練」規定,非農校畢業之農村青年可參加那一階段訓練?",
+    "options": {
+      "A": "第一階段(基礎訓練)",
+      "B": "第二階段(中級訓練)",
+      "C": "第三階段(高級訓練)",
+      "D": "晉級班訓練"
+    },
+    "answer": "A",
+    "explanation": "非農校畢業之農村青年，缺乏農業基礎知識者，必須從「第一階段（基礎訓練）」開始參加。"
+  },
+  {
+    "id": 12,
+    "question": "主辦及督導學校四健會的機構是那一個單位?",
+    "options": {
+      "A": "行政院農業委員會",
+      "B": "縣市政府農業局",
+      "C": "教育部",
+      "D": "農業改良場"
+    },
+    "answer": "C",
+    "explanation": "學校四健會設於各級中等職業學校與農校內，由教育主管機關「教育部」主辦與督導。"
+  },
+  {
+    "id": 13,
+    "question": "我國農技團曾協助那一國生產花卉園藝?",
+    "options": {
+      "A": "馬拉威",
+      "B": "哥斯大黎加",
+      "C": "巴拿馬",
+      "D": "印尼"
+    },
+    "answer": "B",
+    "explanation": "我國海外技術援助農技團曾於中南美洲友邦「哥斯大黎加」成功輔導花卉與園藝作物示範栽培與外銷。"
+  },
+  {
+    "id": 14,
+    "question": "下列有關我國農田水利會的敘述,何者錯誤?",
+    "options": {
+      "A": "為公法人",
+      "B": "必須具有農民資格者才能成為會員",
+      "C": "置會長一人,會長以下設總幹事一人",
+      "D": "水利小組為最基層組織"
+    },
+    "answer": "B",
+    "explanation": "農田水利會會員資格以在其事業區域內享受灌溉或排水效益之「土地所有權人或使用人」為主，並非必須具備農會法規定之農民資格。（備註：農田水利會已於民國 109 年 10 月 1 日改制為公務機關農田水利署）。"
+  },
+  {
+    "id": 15,
+    "question": "下列有關農會的敘述,何者錯誤?",
+    "options": {
+      "A": "常務監事由監事互選產生",
+      "B": "各級農會均設總幹事一人",
+      "C": "依法登記的農業合作組織,得加入當地農會成為團體贊助會員",
+      "D": "農事小組長由總幹事派任"
+    },
+    "answer": "D",
+    "explanation": "農事小組長為農會最基層的選任人員，由農事小組之「會員（代表）直接選舉」產生，而非由總幹事派任。"
+  },
+  {
+    "id": 16,
+    "question": "下列有關我國四健會的敘述,何者正確?",
+    "options": {
+      "A": "會員工作的中心就是「思想」",
+      "B": "目前尚無全國性的四健會組織",
+      "C": "四健會的活動項目不包括露營和參觀旅行",
+      "D": "四健會的標誌上有「手」、「腦」、「身」、「心」"
+    },
+    "answer": "D",
+    "explanation": "四健會標誌為綠色四葉苜蓿，葉上分別印有白色「手 (Hands)」、「腦 (Head)」、「身 (Health)」、「心 (Heart)」四個字。會員工作中心為「作業」。"
+  },
+  {
+    "id": 17,
+    "question": "下列有關我國農業推廣的敘述,何者正確?",
+    "options": {
+      "A": "農業推廣組織的中央主管機關為內政部",
+      "B": "四健會不屬於農業推廣組織",
+      "C": "家政改進班不屬於農業推廣組織",
+      "D": "農委會所屬農業試驗所和農業改良場,都設有推廣中心"
+    },
+    "answer": "D",
+    "explanation": "農業部（原農委會）所屬之農業試驗所與各區域農業改良場，皆設有農業推廣課/推廣中心專責研究成果推廣。"
+  },
+  {
+    "id": 18,
+    "question": "台灣地區的漁業幹部船員訓練中心,隸屬於下列何種機構?",
+    "options": {
+      "A": "省漁會",
+      "B": "農委會",
+      "C": "勞委會",
+      "D": "海巡署"
+    },
+    "answer": "B",
+    "explanation": "漁業幹部船員訓練中心隸屬於行政院農業委員會（現農業部）漁業署。"
+  },
+  {
+    "id": 19,
+    "question": "下列何種與農民接觸性質屬於「群眾接觸方法」?",
+    "options": {
+      "A": "廣播",
+      "B": "觀摩會",
+      "C": "參觀旅行",
+      "D": "座談會"
+    },
+    "answer": "A",
+    "explanation": "農業推廣接觸方法：1. 個人接觸；2. 團體接觸（座談會、觀摩會、參觀旅行）；3. 大眾/群眾接觸（廣播、電視、報紙、網際網路等傳播媒體）。"
+  },
+  {
+    "id": 20,
+    "question": "下列有關臺灣地區農事研究班的敘述,何者錯誤?",
+    "options": {
+      "A": "屬於村里中最基層的農事推廣組織",
+      "B": "農事研究班的設置以農事小組為基本單位",
+      "C": "屬於成年農民教育",
+      "D": "農事研究班的班員,必須經過村里幹事的推薦,方可申請加入"
+    },
+    "answer": "D",
+    "explanation": "農事研究班由村里內從事相同農業生產之成年農民自願參加組織而成，不需經由村里幹事推薦。"
+  },
+  {
+    "id": 21,
+    "question": "依據中華民國81年10月政府頒訂農業產銷經營組織整合實施要點,下列何項產業不屬於農業產銷經營班的範圍?",
+    "options": {
+      "A": "果樹",
+      "B": "蛋雞",
+      "C": "毛豬",
+      "D": "林木"
+    },
+    "answer": "D",
+    "explanation": "農業產銷班輔導範疇為農糧作物（果樹、蔬菜、花卉）、畜牧（毛豬、蛋雞、肉雞）及水產等短期產銷作物，造林「林木」非產銷班輔導類別。"
+  },
+  {
+    "id": 22,
+    "question": "中華民國國民中,下列何者不得加入鄉、鎮(市)、區農會成為正式會員?",
+    "options": {
+      "A": "年滿20歲的雇農",
+      "B": "年滿20歲的農、林、牧場員工",
+      "C": "未滿20歲的自耕農",
+      "D": "年滿20歲的農校畢業生,從事農業推廣工作者"
+    },
+    "answer": "C",
+    "explanation": "依《農會法》規定，加入農會成為正會員者，必須為「年滿20歲（現法定成年）」的中華民國國民。未滿20歲者不符合法定年齡資格。"
+  },
+  {
+    "id": 23,
+    "question": "下列有關農民團體的敘述,何者錯誤?",
+    "options": {
+      "A": "農會、漁會均屬於農民團體",
+      "B": "農會、漁會的最高權力機構是會員(代表)大會",
+      "C": "農會、漁會的理事會聘任總幹事執行業務",
+      "D": "農會、漁會設有會長執行指揮工作"
+    },
+    "answer": "D",
+    "explanation": "農會與漁會係設「理事長」為理事會召集人與團體代表，業務執行者為「總幹事」，並無「會長」之職稱。（農田水利會改制前始設有會長）。"
+  },
+  {
+    "id": 24,
+    "question": "下列有關現行臺灣農田水利會的敘述,何者錯誤?",
+    "options": {
+      "A": "農田水利會具有公法人的特性",
+      "B": "農田水利會的最高權力機構是會員(代表)大會",
+      "C": "農田水利會設有會長執行工作",
+      "D": "農田水利會設有總幹事協助會長執行工作"
+    },
+    "answer": "B",
+    "explanation": "改制前農田水利會之最高審議與監督機構為「會務委員會（會務委員）」，而非會員代表大會。"
+  },
+  {
+    "id": 25,
+    "question": "下列有關漁會運作的敘述,何者錯誤?",
+    "options": {
+      "A": "理事會在會員(代表)大會休會期間具有策劃漁會業務的職權",
+      "B": "理監事及工作人員酬勞不得低於盈餘的30%",
+      "C": "會員(代表)大會具有議決年度預算的職權",
+      "D": "總幹事具有聘僱員工的職權"
+    },
+    "answer": "B",
+    "explanation": "依《漁會法》規定，漁會年度總盈餘分配中，理監事及工作人員酬勞金「不得超過 10%」，而非不得低於 30%。"
+  },
+  {
+    "id": 26,
+    "question": "何種農業合作社的主要業務為購置生產所需設備(如倉儲等設施)供社員使用,並收取一定費用?",
+    "options": {
+      "A": "農業利用合作社",
+      "B": "農業生產合作社",
+      "C": "農業供給合作社",
+      "D": "農業信用合作社"
+    },
+    "answer": "A",
+    "explanation": "購置生產、加工、運銷或儲藏設備供社員共同利用並收取費用者，稱為「農業利用合作社」。"
+  },
+  {
+    "id": 27,
+    "question": "下列有關農會的敘述,何者錯誤?",
+    "options": {
+      "A": "農會的組織以行政區域為單位",
+      "B": "農會的理事、監事為選任職員",
+      "C": "會員代表大會為農會最高權力機關",
+      "D": "聘任職員可兼任公司團體有給職務"
+    },
+    "answer": "D",
+    "explanation": "依《農會法》規定，農會聘任職員（包括總幹事與營利從業人員）為專任，不得兼任其他公私團體或公司之有給職務。"
+  },
+  {
+    "id": 28,
+    "question": "下列有關農田水利會運作的敘述,何者錯誤?",
+    "options": {
+      "A": "工作站為執行水利會最基層的工作單位,直接與會員接觸",
+      "B": "農田水利會會務執行由會務委員會負責",
+      "C": "依法賦有公權力,向享受灌溉或排水的會員徵收水費",
+      "D": "灌溉面積在51至150公頃者,得以埤圳為單位設置水利小組"
+    },
+    "answer": "B",
+    "explanation": "農田水利會之會務執行係由「會長」綜理執行，會務委員會係負責審議決算、監督等監督審議職權。"
+  },
+  {
+    "id": 29,
+    "question": "下列何者不符合農業合作社的原則?",
+    "options": {
+      "A": "社員入社不受性別限制",
+      "B": "單位合作社享有「一人兩票制」的平等決議權",
+      "C": "合作社盈餘應按社員交易而多寡攤還社員",
+      "D": "限制分配股息,確保合作社非營利的服務本質"
+    },
+    "answer": "B",
+    "explanation": "合作社民主管理原則係實施「一人一票制（平等決議權）」，而非一人兩票制。"
+  },
+  {
+    "id": 30,
+    "question": "下列何者不屬於中華民國「國際合作發展基金會」機構的業務範圍?",
+    "options": {
+      "A": "國際關稅及貿易談判",
+      "B": "農技團的技術交流與服務",
+      "C": "醫療技術團駐外服務",
+      "D": "對外無償技術的協助與贈與"
+    },
+    "answer": "A",
+    "explanation": "國際關稅與貿易談判屬於外交部與經濟部國際貿易署之職掌，國合會（ICDF）專責海外人道援助、農技與醫療技術輸出與合作。"
+  },
+  {
+    "id": 31,
+    "question": "四健會是一個富有教育意義的農村青年組織,我國四健會標誌中,在苜蓿葉上寫著那四個字?",
+    "options": {
+      "A": "知、行、合、一",
+      "B": "禮、義、廉、恥",
+      "C": "手、腦、身、心",
+      "D": "新、速、實、簡"
+    },
+    "answer": "C",
+    "explanation": "四健會標誌四葉苜蓿上書寫「手、腦、身、心」四個字，象徵健全的雙手、頭腦、身體與心靈。"
+  },
+  {
+    "id": 32,
+    "question": "下列有關四健會的敘述,何者錯誤?",
+    "options": {
+      "A": "四健會會員的中心工作就是作業",
+      "B": "四健會由9-24歲的青年男女會員組成",
+      "C": "中華民國四健協會為全國性的組織",
+      "D": "四健會義務指導員由會員互選產生"
+    },
+    "answer": "D",
+    "explanation": "四健會義務指導員係由農會聘請農村熱心且有技術經驗之成年優秀農民或家政班員擔任，非由青年會員互選產生。"
+  },
+  {
+    "id": 33,
+    "question": "下列何者不屬於農民團體?",
+    "options": {
+      "A": "桃園農田水利會",
+      "B": "台南永康市農會",
+      "C": "高雄區農業改良場",
+      "D": "新港區漁會"
+    },
+    "answer": "C",
+    "explanation": "高雄區農業改良場為農業部（原農委會）所屬之「政府試驗研究行政機關」，非農民團體。"
+  },
+  {
+    "id": 34,
+    "question": "農業合作組織運作的基本精神,不包括下列那一項?",
+    "options": {
+      "A": "組織管理民主化",
+      "B": "組織成員菁英化",
+      "C": "利益分配社會化",
+      "D": "實現經濟生活之增進"
+    },
+    "answer": "B",
+    "explanation": "合作社強調「開放平等、民主管理與互助共享」，原則為自願與公開社員制，反對成員封閉菁英化。"
+  },
+  {
+    "id": 35,
+    "question": "以現行農會法規定,農會的業務不包括下列那一項?",
+    "options": {
+      "A": "辦理農地重劃與利用分配",
+      "B": "辦理農業生產之指導、示範與優良品種繁殖推廣",
+      "C": "辦理農會會員之金融及保險業務",
+      "D": "辦理農畜產品運銷、加工、配售"
+    },
+    "answer": "A",
+    "explanation": "農地重劃與土地重分派屬於地政主管機關（直轄市/縣政府地政局）之公權力行政業務，非農會法定業務。"
+  },
+  {
+    "id": 36,
+    "question": "四健會的意義,不包括下列那一項?",
+    "options": {
+      "A": "健全的頭腦以運用思想",
+      "B": "健全的雙手以改良生活",
+      "C": "健全的人格以端正風氣",
+      "D": "健全的身體以服務社會"
+    },
+    "answer": "C",
+    "explanation": "四健會「4-H」含義：健全的頭腦（Head）以運用思想、健全的心靈（Heart）以發展品德、健全的雙手（Hands）以改善生活、健全的身體（Health）以服務社會。"
+  },
+  {
+    "id": 37,
+    "question": "下列有關農村青年參加農業技藝訓練資格的敘述,何者不正確?",
+    "options": {
+      "A": "自家農場面積需為五公頃以上",
+      "B": "農學院校畢業生可參加中高階訓練班",
+      "C": "18至45歲之農村青年",
+      "D": "目前從事該項農事生產者有優先權利"
+    },
+    "answer": "A",
+    "explanation": "參加農村青年專業訓練主要係審查年齡（18~45歲）與實際從農意願，並未對自家經營耕地設定需達「5公頃以上」之高門檻。"
+  },
+  {
+    "id": 38,
+    "question": "漁會之功能,不包括下列那一項?",
+    "options": {
+      "A": "扮演政府與漁民團體間的橋樑工作",
+      "B": "發佈漁汛資訊與漁業氣象",
+      "C": "辦理漁貨共同運銷",
+      "D": "融通漁業資金"
+    },
+    "answer": "B",
+    "explanation": "漁業氣象與漁汛警報預報發布屬於交通部中央氣象署及漁業通訊電台之業務，非基層漁會主要功能。"
+  },
+  {
+    "id": 39,
+    "question": "下列何者為具有法人地位的農民組織?",
+    "options": {
+      "A": "財團法人中央畜產會",
+      "B": "財團法人動物科技研究所",
+      "C": "屏東縣政府農業局(處)",
+      "D": "中華民國養雞協會"
+    },
+    "answer": "D",
+    "explanation": "中華民國養雞協會係由養雞農民依法組織之人民團體（社團法人），屬於農民組織。（縣府為公務機關，中央畜產會為財團法人）。"
+  },
+  {
+    "id": 40,
+    "question": "下列有關農會的運作之敘述,何者正確?",
+    "options": {
+      "A": "農會總幹事負責執行任務,並向監事會負責",
+      "B": "理事會由會員或會員代表選出之理事組成",
+      "C": "農會會員直接選舉總幹事",
+      "D": "會員代表大會的職掌由理事會決議"
+    },
+    "answer": "B",
+    "explanation": "(B) 農會理事會係由會員代表大會選舉產生之理事組成。(A) 總幹事係向「理事會」負責；(C) 總幹事由理事會「聘任」。"
+  },
+  {
+    "id": 41,
+    "question": "下列有關農民團體的主管機關之敘述,何者不正確?",
+    "options": {
+      "A": "東石鄉農會的主管機關為嘉義縣政府",
+      "B": "台灣省農會的中央主管機關為行政院農業委員會",
+      "C": "東港區漁會的主管機關為屏東縣政府",
+      "D": "中華民國養豬協會的中央主管機關為內政部"
+    },
+    "answer": "D",
+    "explanation": "中華民國養豬協會等全國性產業農民團體/協會，其農業目的事業中央主管機關為行政院農業委員會（現農業部）。"
+  },
+  {
+    "id": 42,
+    "question": "屏東科技大學所轄的農業推廣委員會,是屬於何種性質的農業推廣工作體系?",
+    "options": {
+      "A": "行政管理體系",
+      "B": "農民組織經營體系",
+      "C": "技術輔導及教育體系",
+      "D": "農企業機構體系"
+    },
+    "answer": "C",
+    "explanation": "大學農學院（如屏科大、臺大、中興）設置農業推廣委員會，提供知識傳播與技術研發輔導，屬於「技術輔導及教育體系（教育機構型）」。"
+  },
+  {
+    "id": 43,
+    "question": "下列何者不屬於農業推廣教育的一環?",
+    "options": {
+      "A": "縣政府辦理農民颱風受災補助",
+      "B": "農委會辦理農漁民第二專長訓練",
+      "C": "農改場舉辦農產品生產履歷講習會",
+      "D": "屏科大技藝訓練中心辦理豬人工受精訓練班"
+    },
+    "answer": "A",
+    "explanation": "發放颱風災害救助補貼金屬於「農業行政救濟/福利給付」，不屬於以教育提升知能為目的之「農業推廣教育」。"
+  },
+  {
+    "id": 44,
+    "question": "水產學校畢業且目前從事漁業推廣工作者加入漁會成為會員,應屬於哪一種會員?",
+    "options": {
+      "A": "贊助會員",
+      "B": "甲類會員",
+      "C": "乙類會員",
+      "D": "丙類會員"
+    },
+    "answer": "C",
+    "explanation": "依《漁會法》第15條，水產學校畢業或取得漁業技術士證，現在從事漁業改進推廣工作者，得加入基層漁會為「乙類會員」。"
+  },
+  {
+    "id": 45,
+    "question": "台灣的漁會組織屬於下列何種性質?",
+    "options": {
+      "A": "社團法人",
+      "B": "官方機構",
+      "C": "營利單位",
+      "D": "股份有限公司"
+    },
+    "answer": "A",
+    "explanation": "漁會與農會相同，均係依專屬法律設立、以保障漁民權益為目的之「公益性社團法人」。"
+  },
+  {
+    "id": 46,
+    "question": "下列何者為農會業務之執行者?",
+    "options": {
+      "A": "農事小組",
+      "B": "會員代表",
+      "C": "監事",
+      "D": "總幹事"
+    },
+    "answer": "D",
+    "explanation": "農會實施權能區分：理事會為決策機關，監事會為監察機關，而「總幹事」為農會之最高聘任行政執行首長，綜理會務並執行決議。"
+  },
+  {
+    "id": 47,
+    "question": "下列何者不得為農會的會員?",
+    "options": {
+      "A": "自耕農—阿明(52歲)",
+      "B": "合法登記牧場之牧場工作人員—阿清(65歲)",
+      "C": "雇農—阿漢(30歲)",
+      "D": "合法登記農場之農場工作人員—阿桃(18歲)"
+    },
+    "answer": "D",
+    "explanation": "加入農會正會員必須符合「年滿20歲（現法定成年）」之條件，18 歲未達法定年齡要求，不得加入成為正會員。"
+  },
+  {
+    "id": 48,
+    "question": "我國四健會的標誌是由四片苜蓿葉組成,下列何者不是該葉上所書寫的字?",
+    "options": {
+      "A": "手",
+      "B": "身",
+      "C": "腦",
+      "D": "心"
+    },
+    "answer": "B",
+    "explanation": "四健會標誌四片綠色苜蓿葉上書寫中文白色字樣為「手」、「腦」、「身」、「心」。"
+  },
+  {
+    "id": 49,
+    "question": "下列有關農會的敘述,何者錯誤?",
+    "options": {
+      "A": "各級農會之理、監事均應有2/3以上之自耕農、佃農或雇農",
+      "B": "徐子明(27歲)農業學校畢業,目前從事農業推廣工作,可加入農會成為正會員",
+      "C": "凡依法登記之農業合作組織可加入當地農會成團體正會員",
+      "D": "農會最高權力機關為會員代表大會"
+    },
+    "answer": "C",
+    "explanation": "依《農會法》第17條，依法登記之農業合作組織得加入當地農會為「團體贊助會員」，而非團體正會員。"
+  },
+  {
+    "id": 50,
+    "question": "下列有關漁會的盈餘分配之規定,何者正確?",
+    "options": {
+      "A": "法定公積金5%",
+      "B": "公益金15%",
+      "C": "漁業推廣、訓練及文化福利事業不低於62%",
+      "D": "理、監事及工作人員酬勞不得低於10%"
+    },
+    "answer": "C",
+    "explanation": "《漁會法》第42條規定盈餘分配：1. 彌補虧損；2. 法定公積金 15%；3. 公益金 5%；4. 漁業推廣、訓練及文化福利事業「不得少於 62%」；5. 理監事及工作人員酬勞金「不得超過 10%」。"
+  },
+  {
+    "id": 51,
+    "question": "下列有關農業合作社經營七大原則,何者錯誤?",
+    "options": {
+      "A": "社員以一人雙票制之決議權",
+      "B": "自願與公開的社員制",
+      "C": "社員的經濟參與",
+      "D": "社間合作"
+    },
+    "answer": "A",
+    "explanation": "國際合作聯盟（ICA）合作社原則包含「民主管理」，基層合作社社員一律享有「一人一票」平等表決權，非一人雙票。"
+  },
+  {
+    "id": 52,
+    "question": "下列有關四健會的敘述,何者正確?",
+    "options": {
+      "A": "四健會為台灣首先創立,成立於民國41年",
+      "B": "四健會的英文4-H club 指的是Hand, Heart, Head 及Honor",
+      "C": "四健會會員工作中心為「服務」",
+      "D": "四健會的義務指導員依聘任年資分為「手」、「腦」、「身」、「心」四級"
+    },
+    "answer": "D",
+    "explanation": "(D) 我國四健會義務指導員依年資與資歷進修頒給分為「手」、「腦」、「身」、「心」四級。(A) 創自美國；(B) 4-H 為 Head, Heart, Hands, Health；(C) 工作中心為「作業」。"
+  },
+  {
+    "id": 53,
+    "question": "依農村青年專業訓練規定,農校畢業生之農村青年可參加下列那一階段訓練?",
+    "options": {
+      "A": "第一階段(一個月基礎訓練)",
+      "B": "第二階段(一週中級訓練)",
+      "C": "第三階段(一週高級訓練)",
+      "D": "進階班(一週特別訓練)"
+    },
+    "answer": "B",
+    "explanation": "農校畢業生已具備基礎農業知能，可免參加基礎訓練，直接由「第二階段（中級訓練）」開始參訓。"
+  },
+  {
+    "id": 54,
+    "question": "依農會法規定,農會的業務不包括下列何者?",
+    "options": {
+      "A": "農業推廣、訓練及農業生產之獎助事項",
+      "B": "農村文化、衛生、福利與救濟事業",
+      "C": "農田水利事業之興辦、保養與管理",
+      "D": "協助有關土地農田水利改良、水土保持與森林培養"
+    },
+    "answer": "C",
+    "explanation": "農田水利設施之興辦、維護與灌溉管理屬於農田水利署（原農田水利會）之專屬職掌，非農會主辦業務。"
+  },
+  {
+    "id": 55,
+    "question": "目前台灣地區設立之農田水利會不包括下列何者?",
+    "options": {
+      "A": "七星農田水利會",
+      "B": "石門農田水利會",
+      "C": "阿公店農田水利會",
+      "D": "雲林農田水利會"
+    },
+    "answer": "C",
+    "explanation": "臺灣原 17 個農田水利會（現改制為管理處）包含七星、石門、雲林、嘉南、高雄等，無「阿公店農田水利會」。"
+  },
+  {
+    "id": 56,
+    "question": "辦理購買農機具與種子等農民生產上或生活上的必需品,再轉售給社員以滿足其需要,是屬於下列何種合作社之業務?",
+    "options": {
+      "A": "農業生產合作社",
+      "B": "生活消費合作社",
+      "C": "農業供給合作社",
+      "D": "農業運銷合作社"
+    },
+    "answer": "C",
+    "explanation": "採購生產資材（農藥、肥料、農機具）及生活用品廉價供應供給社員使用，稱為「農業供給合作社」。"
+  },
+  {
+    "id": 57,
+    "question": "下列有關台灣地區漁業幹部船員訓練中心,其漁業訓練重點的描述,何者錯誤?",
+    "options": {
+      "A": "提升漁船船員素質及補充漁業人力",
+      "B": "增進漁民市場產銷分析能力",
+      "C": "防止漁船違規被扣事件",
+      "D": "防止漁船海難事件"
+    },
+    "answer": "B",
+    "explanation": "漁業幹部船員訓練中心主要訓練海上航行安全、避碰、求生、機具操作及國際海洋法規等海技與守法知能，不包含「市場產銷分析」。"
+  },
+  {
+    "id": 58,
+    "question": "依農會組織架構,下列何者為農會的最高權力機關?",
+    "options": {
+      "A": "理事會",
+      "B": "監事會",
+      "C": "總幹事",
+      "D": "會員代表大會"
+    },
+    "answer": "D",
+    "explanation": "農會的最高權力/決策機關為「會員代表大會」（基層未設代表大會者為會員大會）。"
+  },
+  {
+    "id": 59,
+    "question": "下列有關農業合作社之敘述,何者不正確?",
+    "options": {
+      "A": "農業合作社是依合作社法組成的經濟性團體,是一個公益性「社團法人」",
+      "B": "農業合作社依責任可分為有限責任、保證責任及無限責任",
+      "C": "農業合作社應積極參與地方政治選舉之運作,以爭取資源",
+      "D": "將社員所生產的農產品收集起來,運銷於各級市場,稱為運銷合作社"
+    },
+    "answer": "C",
+    "explanation": "依國際合作社原則與《合作社法》，合作社應保持政治與宗教中立，不得參與政黨政治選舉運作。"
+  },
+  {
+    "id": 60,
+    "question": "下列有關農業推廣之敘述,何者正確?",
+    "options": {
+      "A": "畜產試驗所是屬於縣市政府的農業推廣體系",
+      "B": "行政院農業委員會,是目前我國最高的農業行政試驗型推廣體系之主管機構",
+      "C": "各地區農會為社團法人,無需參與農業推廣工作",
+      "D": "大學之農業推廣教育中心,是屬於試驗機構型的推廣體系"
+    },
+    "answer": "B",
+    "explanation": "(B) 中央農業主管機關（原農委會，現農業部）統領全臺農業試驗改良場所，為最高行政試驗型推廣主管機關。(A) 畜試所屬中央；(C) 農會依法執行推廣；(D) 大學屬教育機構型。"
+  },
+  {
+    "id": 61,
+    "question": "下列有關農業推廣教育之敘述,何者不正確?",
+    "options": {
+      "A": "四健會推廣教育,是以農村青年為主要對象",
+      "B": "草根大使是指種植牧草的農民之間的交流",
+      "C": "家政改進教育,是以農村婦女的教育為主要對象",
+      "D": "農業產銷經營班之功能,是建立現代化的產銷體系及制度化之組織輔導系統"
+    },
+    "answer": "B",
+    "explanation": "「草根大使（IFYE）」是指四健會推動之國際農村青年交換訪問計畫代表，非指種植牧草的農民。"
+  },
+  {
+    "id": 62,
+    "question": "在各級農會代表、理事及監事之名額中,自耕農、佃農或雇農至少應佔多少比例?",
+    "options": {
+      "A": "四分之三",
+      "B": "三分之二",
+      "C": "二分之一",
+      "D": "五分之二"
+    },
+    "answer": "B",
+    "explanation": "《農會法》第12條規定，各級農會會員代表、理事及監事中，自耕農、佃農與雇農人數不得少於總名額之「三分之二（2/3）」。"
+  },
+  {
+    "id": 63,
+    "question": "下列有關農會會員資格的敘述,何者為正確?",
+    "options": {
+      "A": "正會員每戶不得超過1人",
+      "B": "正會員及贊助會員皆可擔任理事",
+      "C": "佃農及雇農只能為贊助會員",
+      "D": "正會員需為年滿18 歲的中華民國國民"
+    },
+    "answer": "A",
+    "explanation": "(A) 基層農會個人正會員每戶以 1 人為限。(B) 僅正會員可選任理監事；(C) 佃農雇農可為正會員；(D) 需年滿 20 歲。"
+  },
+  {
+    "id": 64,
+    "question": "下列何者為四健會會員學習過程的核心?",
+    "options": {
+      "A": "作業",
+      "B": "諮商",
+      "C": "宣傳",
+      "D": "仿效"
+    },
+    "answer": "A",
+    "explanation": "四健會強調「做中學，學中做」，會員學習教育與活動之核心為個人或小組執行的「作業（Projects）」。"
+  },
+  {
+    "id": 65,
+    "question": "下列有關農民團體及組織的敘述,何者為正確?",
+    "options": {
+      "A": "農田水利會之設立,必須經設立區域內,合乎會員資格者 30人以上發起",
+      "B": "漁會之設立方式是由漁業區內具有會員資格的漁民滿100人以上發起籌組而成",
+      "C": "鄉(鎮、市)內具有農會會員資格 40人以上時,得發起組織基層農會",
+      "D": "農業合作社非有5人以上不得設立"
+    },
+    "answer": "B",
+    "explanation": "(B) 依《漁會法》第9條，同一漁業區內具有會員資格滿 100 人以上時得發起籌組基層漁會。(C) 基層農會發起需 50 人以上；(D) 合作社發起需 7 人以上。"
+  },
+  {
+    "id": 66,
+    "question": "下列何者為具有市場區隔和差別消費行為的農民教育方法?",
+    "options": {
+      "A": "資訊傳播方法",
+      "B": "社會行銷方法",
+      "C": "服務方法",
+      "D": "教育方法"
+    },
+    "answer": "B",
+    "explanation": "社會行銷方法（Social Marketing）係運用商業行銷之市場區隔、目標對象鎖定與差別訴求技術來推廣農民教育與觀念改變。"
+  },
+  {
+    "id": 67,
+    "question": "下列何者為農會的經濟性功能?",
+    "options": {
+      "A": "提高農民知識技能",
+      "B": "提升農民農業技術,促進農業生產",
+      "C": "改善農民生活,增進農民收益",
+      "D": "建立農村社會安全與進步"
+    },
+    "answer": "C",
+    "explanation": "辦理共同運銷、加工、金融融通以增加農民財富與收益，屬於農會的「經濟性功能」。"
+  },
+  {
+    "id": 68,
+    "question": "關於農民團體組織之法人敘述,下列何者正確?",
+    "options": {
+      "A": "農會、農業合作社、漁會為社團法人,農田水利會為公法人",
+      "B": "農會、漁會為公法人,農業合作社、農田水利會為社團法人",
+      "C": "農田水利會為社團法人,農會、漁會、農業合作社為公法人",
+      "D": "農會、漁會、農業合作社及農田水利會皆為社團法人"
+    },
+    "answer": "A",
+    "explanation": "農會、漁會與農業合作社均為私法上的「社團法人」；農田水利會改制前依法具有「公法人」身份。"
+  },
+  {
+    "id": 69,
+    "question": "下列關於四健會之敘述,何者錯誤?",
+    "options": {
+      "A": "4-H club,四個H代表英文的Head、Heart、Hands 和 Help",
+      "B": "會員組成為9~24歲的青年男女",
+      "C": "其代表標誌由四片綠色苜蓿葉組成",
+      "D": "其專用造型動物為「牛」"
+    },
+    "answer": "A",
+    "explanation": "四健會 4-H 的 4 個 H 代表：Head（頭腦）、Heart（心靈）、Hands（雙手）、Health（身體/健康），非 Help。"
+  },
+  {
+    "id": 70,
+    "question": "下列關於農田水利會之敘述,何者正確?",
+    "options": {
+      "A": "農田水利會之設立,需有合乎會員資格者100人以上發起",
+      "B": "台灣區共有19個農田水利會",
+      "C": "依農田水利法規定需提撥62%盈餘經費做推廣、訓練及文化使用",
+      "D": "為方便會務執行,灌溉面積在51~150公頃以埤圳為單位,得設立水利小組"
+    },
+    "answer": "D",
+    "explanation": "農田水利會最基層組織為水利小組，規定灌溉面積在 51~150 公頃者，得由埤圳為單位設立小組。"
+  },
+  {
+    "id": 71,
+    "question": "下列有關漁會之敘述,何者正確?",
+    "options": {
+      "A": "由50人之漁業區內具有會員資格之漁民發起籌組而成",
+      "B": "漁會會員分為甲類、乙類及丙類三種",
+      "C": "僱用他人從事漁業經營之漁船主、魚塭主為甲類會員",
+      "D": "會員代表由會員選舉產生,任期四年"
+    },
+    "answer": "D",
+    "explanation": "(D) 漁會會員代表由會員投票選舉產生，任期為四年。(A) 發起需 100 人；(B) 會員分為甲類、乙類、贊助會員 3 種；(C) 僱用他人者為乙類會員。"
+  },
+  {
+    "id": 72,
+    "question": "下列有關農業合作社之敘述,何者正確?",
+    "options": {
+      "A": "為社員謀福利,故為公務機關",
+      "B": "社員義務為認購股金、出席會議及交易利用",
+      "C": "有限責任合作社的社員負有以其全部財產清償合作社債務之責任",
+      "D": "社員公正的貢獻合作社資本,並予以集權管理,方便治理"
+    },
+    "answer": "B",
+    "explanation": "合作社社員三大基本義務：1. 認購社股金；2. 出席社員大會；3. 利用合作社事業（交易利用）。"
+  },
+  {
+    "id": 73,
+    "question": "下列何種推廣方法係由推廣人員透過產銷班、家政班及四健會,進行各類教育傳播工作,以產生推廣效果?",
+    "options": {
+      "A": "個人接觸法",
+      "B": "團體接觸法",
+      "C": "大眾接觸法",
+      "D": "大眾傳播法"
+    },
+    "answer": "B",
+    "explanation": "透過產銷班、家政改進班、四健會作業組等有組織的班會團體進行互動傳播，稱為「團體接觸法」。"
+  },
+  {
+    "id": 74,
+    "question": "下列有關農民教育的敘述,何者錯誤?",
+    "options": {
+      "A": "包含農事推廣、家政推廣及四健會教育",
+      "B": "依內容可分為生產、經濟及公民教育",
+      "C": "婦女集體開創之副業經營班統稱為「田媽媽」",
+      "D": "四健會依年齡分為初、中、高級等3級"
+    },
+    "answer": "D",
+    "explanation": "四健會會員依年齡可分為 4 個等級：幼年組（9~12歲）、初級組（13~15歲）、中級組（16~18歲）、高級組（19~24歲）。"
+  },
+  {
+    "id": 75,
+    "question": "依據西元2015年6月3日修訂之中華民國合作社法,有關農業合作社的敘述,下列何者錯誤?",
+    "options": {
+      "A": "認購股金、出席會議及交易利用是社員的義務",
+      "B": "盈餘分配20%為理事、監事、事務員及技術員酬勞金,62%為推廣訓練費用",
+      "C": "社員大會為合作社的最高權利機構",
+      "D": "公積金若已超過股金總額2倍時,合作社得自訂每年應提之數"
+    },
+    "answer": "B",
+    "explanation": "《合作社法》之盈餘提繳規定與農會/漁會法不同；提撥理事、監事及職員酬勞金不得超過 10%。"
+  },
+  {
+    "id": 76,
+    "question": "下列有關農會組織的敘述,何者正確?",
+    "options": {
+      "A": "農民保險之保險費由被保險人負擔70%,政府補助30%",
+      "B": "農會盈餘分配依法提撥法定公積金5%",
+      "C": "農會贊助會員可擔任農會理事",
+      "D": "理事、監事得連選得連任1次,但連任人數不得超過理事、監事名額二分之一"
+    },
+    "answer": "D",
+    "explanation": "《農會法》第20條規定，理監事任期四年，連選得連任一次；但連任人數不得超過理監事名額之「二分之一」。"
+  },
+  {
+    "id": 77,
+    "question": "下列有關農民組織型農業推廣工作的運作特性之敘述,何者正確?",
+    "options": {
+      "A": "推廣計畫為由下而上擬定,推廣資源自給自足",
+      "B": "推廣方法偏重個人諮詢與輔導方法",
+      "C": "推廣內容偏重於經濟範圍",
+      "D": "推廣活動與企業利潤連結在一起"
+    },
+    "answer": "C",
+    "explanation": "農民組織（如農會）經營型之推廣重點，多偏重於產銷運銷、貸款金融、資材供銷等「經濟範圍」相關之實用技術。"
+  },
+  {
+    "id": 78,
+    "question": "有關農民學院的敘述,下列何者錯誤?",
+    "options": {
+      "A": "農委會在2011年設立農民學院",
+      "B": "訓練課程以進修訓練班及高階研習班為主",
+      "C": "訓練對象為一般民眾、新進農民及在職專業農民",
+      "D": "著重農業經營實務訓練及農場見習"
+    },
+    "answer": "B",
+    "explanation": "農民學院訓練課程體系係由「入門班、初階班、進階班、高階班」四階段漸進式構成，而非僅以進修班及高階班為主。"
+  },
+  {
+    "id": 79,
+    "question": "有關農會的敘述,下列何者正確?",
+    "options": {
+      "A": "縣農會對鄉鎮區農會具有指揮、監督及輔導的權力",
+      "B": "總幹事有「能」,應負責執行任務",
+      "C": "中華民國國民年滿18歲,居住農會組織區域內,得加入為基層農會會員",
+      "D": "總幹事得兼任公私團體的有給職務"
+    },
+    "answer": "B",
+    "explanation": "農會採「權能區分」體制：理事會擁有政治決策之「權」，聘任之總幹事擁有管理行政執行之「能」，負責執行業務。"
+  },
+  {
+    "id": 80,
+    "question": "有關農會總盈餘分配,除彌補虧損外,下列分配率何者正確?",
+    "options": {
+      "A": "理監事及工作人員酬勞金,得超過10%",
+      "B": "各級農會間有關推廣、互助及訓練經費10%",
+      "C": "農業推廣、訓練及文化、福利事業費,不得少於60%",
+      "D": "公益金5%、法定公積15%"
+    },
+    "answer": "D",
+    "explanation": "《農會法》第40條盈餘分配規定：法定公積金 15%、公益金 5%、社區推廣與福利不得少於 62%、酬勞金不得超過 10%、上級農會推廣撥交 8%。"
+  },
+  {
+    "id": 81,
+    "question": "有關農民教育的敘述,下列何者正確?",
+    "options": {
+      "A": "農事推廣工作是以20歲以上的農民為教育對象",
+      "B": "年齡12歲以上才可申請成為四健會會員",
+      "C": "四健會依年齡可分為5個等級",
+      "D": "農業產銷班可作為農民教育之組織單位"
+    },
+    "answer": "D",
+    "explanation": "(D) 農業產銷班為當前推動基層成人農民教育與技術傳播的重要組織基石。(A) 成年農民即可；(B) 四健會可由 9 歲加入；(C) 分為 4 個年齡等級。"
+  },
+  {
+    "id": 82,
+    "question": "下列何者不是加入農會成為正式會員之條件?",
+    "options": {
+      "A": "依法登記之農業合作組織或公司行號者",
+      "B": "佃農",
+      "C": "農業學校畢業且現在從事農業推廣工作者",
+      "D": "自耕農"
+    },
+    "answer": "A",
+    "explanation": "依法登記之農業合作組織加入農會只能為「團體贊助會員」，不得為正會員。"
+  },
+  {
+    "id": 83,
+    "question": "僱用他人從事漁業經營之漁船主、魚塭主可加入區漁會,成為下列哪一種會員?",
+    "options": {
+      "A": "甲類會員",
+      "B": "乙類會員",
+      "C": "丙類會員",
+      "D": "贊助會員"
+    },
+    "answer": "B",
+    "explanation": "依《漁會法》規定，僱用他人經營之漁船主或魚塭主加入區漁會屬「乙類會員」。"
+  },
+  {
+    "id": 84,
+    "question": "有關農田水利會會務執行之敘述,下列何者正確?",
+    "options": {
+      "A": "灌溉面積51~150公頃者,可設立工作站",
+      "B": "灌溉面積2000~4000公頃者,得以埤圳為單位設置水利小組",
+      "C": "會務委員會為水利會之最前鋒,為執行水利會最基層的工作單位",
+      "D": "灌溉面積超過30000公頃者可設管理處,目前僅雲林及嘉南兩個水利會設置"
+    },
+    "answer": "D",
+    "explanation": "原農田水利會組織規模中，灌溉面積超過 30,000 公頃者得下設「管理處」，僅雲林及嘉南水利會達此規模設置。"
+  },
+  {
+    "id": 85,
+    "question": "臺灣目前共有幾個農田水利會?",
+    "options": {
+      "A": "16",
+      "B": "17",
+      "C": "18",
+      "D": "19"
+    },
+    "answer": "B",
+    "explanation": "改制前全臺灣共有 17 個農田水利會（包含 15 個一般區及七星、瑠公 2 個特定區）。"
+  },
+  {
+    "id": 86,
+    "question": "農會組織當中執行理事會決議,對所屬員工進行聘雇任免、指揮監督等工作,是下列何者之職權?",
+    "options": {
+      "A": "會員代表",
+      "B": "常務監事",
+      "C": "總幹事",
+      "D": "理事長"
+    },
+    "answer": "C",
+    "explanation": "農會「總幹事」受理事會聘任，綜理會務，執行理事會決議並對所屬員工行使指揮監督與考用職權。"
+  },
+  {
+    "id": 87,
+    "question": "農產品運銷合作社將不同社員的同質產品混合在一起出售,其產品之出售與風險由合作社與社員共同分擔,稱之為:",
+    "options": {
+      "A": "合買運銷",
+      "B": "階段運銷",
+      "C": "普林運銷",
+      "D": "專賣運銷"
+    },
+    "answer": "C",
+    "explanation": "普林運銷（Pooling System，共同運銷合帳結算）將社員農產品分級集貨後混合統籌出售、價格平均分配並共擔風險。"
+  },
+  {
+    "id": 88,
+    "question": "下列有關四健會之敘述,何者正確?",
+    "options": {
+      "A": "全國性的四健會為「中華民國農會」,綜理和指導全國四健會業務",
+      "B": "均由五個至二十個6~30歲的青年男女會員組成",
+      "C": "依年齡分成初級、中級、高級三級",
+      "D": "四健會的會員工作核心為「作業」"
+    },
+    "answer": "D",
+    "explanation": "(D) 四健會會員學習教育之核心為「作業（Projects）」。(A) 全國組織為中華民國四健協會；(B) 年齡為 9~24 歲；(C) 分為幼、初、中、高 4 級。"
+  },
+  {
+    "id": 89,
+    "question": "下列有關農會贊助會員的描述,何者正確?",
+    "options": {
+      "A": "可以當選農事小組長",
+      "B": "可以當選會員代表",
+      "C": "可以當選監事",
+      "D": "可以當選理事"
+    },
+    "answer": "C",
+    "explanation": "依《農會法》第13條，個人贊助會員具備特定條件（如具備金融會計專業），得被選任為農會之「監事」（但不可當選理事或農事小組長）。"
+  },
+  {
+    "id": 90,
+    "question": "在全國農業金庫的股權與資金結構上,各級農漁會出資比率為何?",
+    "options": {
+      "A": "51%",
+      "B": "41%",
+      "C": "31%",
+      "D": "21%"
+    },
+    "answer": "A",
+    "explanation": "依《農業金融法》，全國農業金庫資本額由政府出資 49%、全國各級農會與漁會共同出資 「51%」 成立。"
+  },
+  {
+    "id": 91,
+    "question": "依據農會法之規定,農會理監事及工作人員酬勞金不得超過總盈餘分配比率為何?",
+    "options": {
+      "A": "11%",
+      "B": "10%",
+      "C": "9%",
+      "D": "8%"
+    },
+    "answer": "B",
+    "explanation": "依《農會法》第40條，農會理監事及工作人員酬勞金，不得超過盈餘總額之 「10%」。"
+  },
+  {
+    "id": 92,
+    "question": "下列有關農村青年專業訓練的描述,何者正確?",
+    "options": {
+      "A": "須向戶籍所在地的鄉、鎮、市或地區農漁會報名",
+      "B": "訓練對象為16歲以下之農村青年",
+      "C": "訓練對象以工商業從業人員優先",
+      "D": "訓練期間為1年期的訓練班"
+    },
+    "answer": "A",
+    "explanation": "參加農村青年專業訓練，報名流程一律須向戶籍所在地之基層鄉鎮市區農會或漁會提出申請。"
+  },
+  {
+    "id": 93,
+    "question": "合作社社員以其所認股額及保證金額為限負其責任,稱之為:",
+    "options": {
+      "A": "有限責任合作社",
+      "B": "保證責任合作社",
+      "C": "無限責任合作社",
+      "D": "任意責任合作社"
+    },
+    "answer": "B",
+    "explanation": "社員責任除所認社股外，另以一定金額（保證額）為限負清償責任者，稱為「保證責任合作社」。"
+  },
+  {
+    "id": 94,
+    "question": "民國109年10月1日農田水利會改制為行政院農業委員會農田水利署,該單位改制前原為:",
+    "options": {
+      "A": "公法人",
+      "B": "自然人",
+      "C": "財團法人",
+      "D": "公司法人"
+    },
+    "answer": "A",
+    "explanation": "改制升格前，農田水利會係依據《農田水利會組織通則》設立之農民團體，法律地位為「公法人」。"
+  },
+  {
+    "id": 95,
+    "question": "下列有關四健會組織的敘述,何者正確?",
+    "options": {
+      "A": "標誌四個綠色幸運草組成,葉上書寫白色「手」、「腦」、「身」、「心」四字",
+      "B": "會員依年齡分為「入門」、「初級」、「中級」、「高級」等四級",
+      "C": "會員工作的中心為「小組」,是四健會教育最大特色",
+      "D": "專用造型吉祥動物為「牛」"
+    },
+    "answer": "A",
+    "explanation": "(A) 四健會標誌為綠色四葉幸運草（苜蓿），葉面上印有白色「手、腦、身、心」四字。(B) 年齡分為幼、初、中、高 4 級；(C) 工作中心為「作業」。"
+  },
+  {
+    "id": 96,
+    "question": "今年各級農會進行改選。下列有關農會的敘述,何者正確?",
+    "options": {
+      "A": "正會員多為個人正式會員及團體會員",
+      "B": "農會理、監事均應有三分之二以上的自耕農、佃農或雇農",
+      "C": "鄉、鎮(市)、區內具有農會會員資格滿7人時,可發起組織基層農會",
+      "D": "總幹事及各業務單位之聘、約僱人員應由中央主管機關督導農會統一考訓"
+    },
+    "answer": "B",
+    "explanation": "(B) 依《農會法》第12條，各級農會理監事均應有 2/3 以上之自耕農、佃農或雇農。(C) 基層農會發起需 50 人以上。"
+  },
+  {
+    "id": 97,
+    "question": "下列有關農、漁會盈餘分配的敘述,何者正確?",
+    "options": {
+      "A": "金融事業為目前農、漁會推廣及文化福利事業的主要財源之一",
+      "B": "各級農會有關推廣、互助及訓練經費為5%,漁會則為10%",
+      "C": "理、監事及工作人員酬金不得低於15%",
+      "D": "農、漁會提撥法定公積金為5%"
+    },
+    "answer": "A",
+    "explanation": "(A) 農漁會信用部（金融事業）之盈餘提撥款為支應農業推廣與文化福利事業最核心資金來源。(C) 酬勞金不得「超過」10%；(D) 法定公積金為 15%。"
+  },
+  {
+    "id": 98,
+    "question": "下列何者為農業推廣工作體系中的執行機關?",
+    "options": {
+      "A": "各級農會",
+      "B": "鄉、鎮、區公所農業課",
+      "C": "行政院農業委員會",
+      "D": "各大學農業推廣委員會"
+    },
+    "answer": "A",
+    "explanation": "臺灣農業推廣體系中，中央主管機關為農業部，而第一線面對農民直接執行的推廣組織為「各級農會」。"
+  },
+  {
+    "id": 99,
+    "question": "下列何者為「聯合國國際糧農組織」(簡稱糧農組織,FAO)成立最重要的目標及首要任務?",
+    "options": {
+      "A": "消除及戰勝飢餓",
+      "B": "聯絡及交流農業資訊",
+      "C": "自然環境的永續及保護",
+      "D": "實現國際間的公平貿易"
+    },
+    "answer": "A",
+    "explanation": "聯合國糧農組織（FAO）成立的核心宗旨在於提升全球營養水準、提高農業生產力、改善農村生活並「消除與戰勝全球飢餓（Defeating hunger）」。"
+  },
+  {
+    "id": 100,
+    "question": "下列有關臺灣農會的敘述,何者正確?",
+    "options": {
+      "A": "三級農會的組織成立順序是由下而上",
+      "B": "下級農會必須服從上級農會的指揮與調度",
+      "C": "權能集中在總幹事身上,做事才會有效率",
+      "D": "會員代表及理監事均應有1/2以上為自耕農、佃農或雇農"
+    },
+    "answer": "A",
+    "explanation": "(A) 臺灣基層農會、縣農會至全國農會三級農會組織體系係「由下而上」依法籌組設立。(D) 理監事與代表自耕農、佃農、雇農比例應為 2/3 以上。"
+  },
+  {
+    "id": 101,
+    "question": "農業推廣工作體系的組成要素,不包括下列何者?",
+    "options": {
+      "A": "推廣法規",
+      "B": "推廣保險制度",
+      "C": "推廣組織運作",
+      "D": "推廣組織結構"
+    },
+    "answer": "B",
+    "explanation": "農業推廣工作體系的核心組成要素包含：推廣法規、推廣組織結構、推廣組織運作及推廣人員與資源，不包含「推廣保險制度」。"
+  },
+  {
+    "id": 102,
+    "question": "民國100年政府開始在農業試驗改良場所設立下列何種教育訓練單位?",
+    "options": {
+      "A": "四健協會",
+      "B": "農訓協會",
+      "C": "農民學院",
+      "D": "台糖訓練中心"
+    },
+    "answer": "C",
+    "explanation": "農委會（現農業部）於民國 100 年（2011年）整合各試驗改良場資源正化成立「農民學院」，提供系統化專業農業訓練。"
+  },
+  {
+    "id": 103,
+    "question": "下列有關農民組織的敘述,何者錯誤?",
+    "options": {
+      "A": "農會、漁會、農業合作社皆為社團法人",
+      "B": "農會、漁會員皆區分為正會員及贊助會員",
+      "C": "農會、漁會最高權力機構皆為會員代表大會",
+      "D": "農會、漁會盈餘分配皆為公積金15%、公益金5%,理、監事及工作人員酬勞金不得超過10%"
+    },
+    "answer": "B",
+    "explanation": "漁會會員依法劃分為「甲類會員、乙類會員及贊助會員」三種；農會會員則區分為正會員與贊助會員兩種，二者分類不同。"
+  },
+  {
+    "id": 104,
+    "question": "2022年四健會邁入70週年,以「做中學,學中做」及「精益求精」的精神,積極推動青年農民教育,下列有關四健會的敘述,何者正確?",
+    "options": {
+      "A": "四健會會員工作的中心就是「產銷班」",
+      "B": "會員依年齡分為「手」、「腦」、「身」、「心」四級",
+      "C": "四健會最常用的教育方法為方法示範、鑑別及討論法",
+      "D": "義務指導員依聘任年資分為「初」、「中」、「高」及「特級」四級"
+    },
+    "answer": "C",
+    "explanation": "(C) 四健會常用的教育訓練方法包含方法示範、鑑別（如評鑑裁決）、演講與小組討論法。(A) 中心為「作業」；(B) 年齡分為幼、初、中、高 4 級；(D) 指導員級別為手、腦、身、心 4 級。"
+  },
+  {
+    "id": 105,
+    "question": "鳳山農業試驗所在示範田辦理台農11號(小寶)木瓜新品種推廣說明會後,農民紛紛跟進選用種植,這是屬於下列哪一種農業推廣教育方法?",
+    "options": {
+      "A": "結果示範",
+      "B": "技術觀摩會",
+      "C": "技術講習會",
+      "D": "小組作業研討會"
+    },
+    "answer": "A",
+    "explanation": "於田間親自種植實體並展示優良之最終成果（如產量、品質、抗病性），吸引農民信服跟進採用，稱為「結果示範（Result Demonstration）」。"
+  },
+  {
+    "id": 106,
+    "question": "下列有關臺灣農業合作社的敘述,何者正確?",
+    "options": {
+      "A": "每位社員均享平等之表決權",
+      "B": "理事會為最高權力及決策中心",
+      "C": "依合作社法,合作社有5人即可設立",
+      "D": "合作農場是屬於專營性的農業合作社"
+    },
+    "answer": "A",
+    "explanation": "(A) 合作社貫徹民主原則，每位社員均享有「一人一票」之平等表決權。(B) 最高權力機構為社員大會；(C) 設立需 7 人以上。"
+  },
+  {
+    "id": 107,
+    "question": "下列何者不屬於四健會常用的教育方法—「鑑別」的項目?",
+    "options": {
+      "A": "審查",
+      "B": "鑑定",
+      "C": "診斷",
+      "D": "試驗"
+    },
+    "answer": "D",
+    "explanation": "四健會「鑑別（Judging）」項目包含審查、鑑定、評分與診斷，用以培訓會員客觀評判品質優劣之能力；「試驗」屬研究步驟，不屬於鑑別範疇。"
+  },
+  {
+    "id": 108,
+    "question": "下列有關「農民訓練」相關資訊,何者正確?",
+    "options": {
+      "A": "可分為農村青年專業訓練及第二專長訓練",
+      "B": "農村青年專業訓練可分為四個階段,分別為基礎訓練、中級訓練、進級訓練、高級訓練",
+      "C": "第二專長訓練是訓練年滿15至55歲實際從事農業生產的農民,訓練內容著重農業專業訓練",
+      "D": "農村青年專業訓練中的中級訓練為期一個月,以農校畢業生為訓練對象,訓練內容著重理論基礎並配合實際工作"
+    },
+    "answer": "A",
+    "explanation": "(A) 現行農民訓練主要包含農村青年專業訓練（培育農村青年）與農漁民第二專長轉業訓練。(B) 專業訓練分為基礎、中級、高級三個階段。"
+  },
+  {
+    "id": 109,
+    "question": "大華是農會推廣部職員,正要撰寫農業推廣工作計畫,其編寫擬定方式,下列何者正確?",
+    "options": {
+      "A": "採上下聯合方式",
+      "B": "由下而上擬定方式",
+      "C": "偏向由上而下編定,採用單向管理方式",
+      "D": "偏向由上而下編定,採用雙向管理方式"
+    },
+    "answer": "B",
+    "explanation": "現代民主農業推廣計畫之擬定，必須基於農民實際需求，遵循「由下而上（Bottom-up）」之原則編寫擬定。"
+  },
+  {
+    "id": 110,
+    "question": "下列有關農會與漁會敘述,何者正確?",
+    "options": {
+      "A": "兩者會員代表,任期皆為四年",
+      "B": "農會會員分為甲類會員、乙類會員及贊助會員三種",
+      "C": "漁會區內具會員資格必須滿50人,才可發起籌組成漁會",
+      "D": "鄉、鎮(市)、區內具有農會會員資格必須滿100人,才可發起組成基層農會"
+    },
+    "answer": "A",
+    "explanation": "(A) 《農會法》與《漁會法》均規定，會員代表之任期一律為「四年」。(B) 農會分為正會員與贊助會員；(C) 漁會發起需 100 人；(D) 農會發起需 50 人。"
+  },
+  {
+    "id": 111,
+    "question": "下列有關「四健推廣教育」之敘述,何者正確?",
+    "options": {
+      "A": "教育哲學為知行合一",
+      "B": "四健會會員工作的中心就是「活動」",
+      "C": "臺灣最早學校四健會於1924年在省立屏東農校成立",
+      "D": "四健會為4-H Club,四個H代表英文的「Hands」、「Hind」、「Head」、「Heard」"
+    },
+    "answer": "A",
+    "explanation": "(A) 四健會秉持「做中學，學中做（Learning by doing）」的精神，教育哲學即為「知行合一」。(B) 中心為「作業」；(C) 1952 年成立；(D) H 為 Head, Heart, Hands, Health。"
+  },
+  {
+    "id": 112,
+    "question": "下列有關農民訓練內容、方式與組織之敘述,何者錯誤?",
+    "options": {
+      "A": "漁業幹部船員訓練中心主管機關為農業部",
+      "B": "中華民國農民團體幹部聯合訓練協會位於高雄市",
+      "C": "農業技藝訓練方式分為基礎訓練、中級訓練及高級訓練",
+      "D": "農民訓練可分為農村青年專業訓練及第二專長轉業訓練"
+    },
+    "answer": "B",
+    "explanation": "中華民國農民團體幹部聯合訓練協會（農訓協會 / NTIT）會址位於北部，而非高雄市。"
+  },
+  {
+    "id": 113,
+    "question": "農業合作社依據下列何者作為盈餘分配標準?",
+    "options": {
+      "A": "依社員人數平均分配",
+      "B": "依社員認購股金",
+      "C": "依社員入社年資",
+      "D": "依社員交易金額"
+    },
+    "answer": "D",
+    "explanation": "依《合作社法》規定，合作社盈餘分配之核心原則，係按社員對合作社事業之「交易額/利用額多寡」攤還分配。"
+  },
+  {
+    "id": 114,
+    "question": "下列有關農業合作社的敘述,何者正確?",
+    "options": {
+      "A": "盈餘由社員平均分配",
+      "B": "公益性社團法人,採民主化管理",
+      "C": "保證責任合作社其責任僅以社員所認股額為限",
+      "D": "社務會為合作社的協議機關,由理監事及經理共同組成"
+    },
+    "answer": "B",
+    "explanation": "農業合作社係以非營利、服務社員為目的之「公益性社團法人」，貫徹一人一票之民主管理原則。"
+  },
+  {
+    "id": 115,
+    "question": "中華民國四健會協會推動國際農村青年交換訪問計畫,辦理草根大使互訪及農民示範田經驗交流,屬於下列何種農民教育?",
+    "options": {
+      "A": "生產教育",
+      "B": "經濟教育",
+      "C": "公民教育",
+      "D": "學校教育"
+    },
+    "answer": "A",
+    "explanation": "草根大使交流與農民示範田技術經驗分享，著重於作物品種、耕作技術與生產技能之相互學習，屬於「生產教育」範疇。"
+  },
+  {
+    "id": 116,
+    "question": "政府為了幫助農民度過關稅難關,提供「農業部因應美國關稅農業金融支持措施」的利息補貼方案,若果農阿笠想申請這項方案,應該到農會的哪一部門辦理貸款?",
+    "options": {
+      "A": "推廣部",
+      "B": "信用部",
+      "C": "供銷部",
+      "D": "保險部"
+    },
+    "answer": "B",
+    "explanation": "辦理專案農業金融貸款、融資及政府利息補貼等金融相關業務，屬於農會「信用部」之專屬服務業務。"
+  }
+];
+
+    // 全域變數狀態
+    let activeQuestions = [];
+    let currentIndex = 0;
+    let selectedOption = null;
+    let correctAnswersCount = 0;
+    let wrongAnswersCount = 0;
+    let userRecords = [];
+
+    let selectedCountConfig = 20;
+
+    // 初始化總題數顯示
+    document.getElementById('total-questions-count').innerText = rawQuestions.length;
+
+    // 設定題數按鈕
+    function setQuestionCount(count, btnElement) {
+      selectedCountConfig = count;
+      document.querySelectorAll('.count-btn').forEach(btn => {
+        btn.classList.remove('border-emerald-600', 'bg-emerald-50', 'text-emerald-700');
+        btn.classList.add('border-slate-200', 'text-slate-600');
+      });
+      btnElement.classList.remove('border-slate-200', 'text-slate-600');
+      btnElement.classList.add('border-emerald-600', 'bg-emerald-50', 'text-emerald-700');
+    }
+
+    // 更新出題模式樣式
+    function updateModeStyle() {
+      const mode = document.querySelector('input[name="orderMode"]:checked').value;
+      const labels = document.querySelectorAll('.mode-label');
+      labels.forEach(label => {
+        const input = label.querySelector('input');
+        if (input.checked) {
+          label.classList.remove('border-slate-200', 'text-slate-600');
+          label.classList.add('border-emerald-600', 'bg-emerald-50', 'text-emerald-800');
+        } else {
+          label.classList.remove('border-emerald-600', 'bg-emerald-50', 'text-emerald-800');
+          label.classList.add('border-slate-200', 'text-slate-600');
+        }
+      });
+    }
+
+    // 開始測驗
+    function startQuiz() {
+      const mode = document.querySelector('input[name="orderMode"]:checked').value;
+      let pool = JSON.parse(JSON.stringify(rawQuestions));
+
+      if (mode === 'random') {
+        for (let i = pool.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [pool[i], pool[j]] = [pool[j], pool[i]];
+        }
+      }
+
+      if (selectedCountConfig === 'all') {
+        activeQuestions = pool;
+      } else {
+        activeQuestions = pool.slice(0, Math.min(selectedCountConfig, pool.length));
+      }
+
+      currentIndex = 0;
+      correctAnswersCount = 0;
+      wrongAnswersCount = 0;
+      userRecords = [];
+
+      document.getElementById('setup-card').classList.add('hidden');
+      document.getElementById('result-card').classList.add('hidden');
+      document.getElementById('quiz-card').classList.remove('hidden');
+
+      renderQuestion();
+    }
+
+    // 繪製題目
+    function renderQuestion() {
+      const q = activeQuestions[currentIndex];
+      selectedOption = null;
+
+      document.getElementById('current-index-badge').innerText = `第 ${currentIndex + 1} / ${activeQuestions.length} 題`;
+      document.getElementById('question-id-badge').innerText = `原題號：#${q.id}`;
+      document.getElementById('correct-count').innerText = correctAnswersCount;
+      document.getElementById('wrong-count').innerText = wrongAnswersCount;
+
+      const progressPercent = ((currentIndex) / activeQuestions.length) * 100;
+      document.getElementById('progress-bar').style.width = `${progressPercent}%`;
+
+      document.getElementById('question-text').innerText = `${currentIndex + 1}. ${q.question}`;
+
+      const feedbackContainer = document.getElementById('feedback-container');
+      feedbackContainer.classList.add('hidden');
+      document.getElementById('explanation-btn').classList.add('hidden');
+
+      const nextBtn = document.getElementById('next-btn');
+      nextBtn.disabled = true;
+      if (currentIndex === activeQuestions.length - 1) {
+        nextBtn.innerHTML = `<span>觀看結果</span><i class="fa-solid fa-flag-checkered"></i>`;
+      } else {
+        nextBtn.innerHTML = `<span>下一題</span><i class="fa-solid fa-arrow-right"></i>`;
+      }
+
+      const optionsContainer = document.getElementById('options-container');
+      optionsContainer.innerHTML = '';
+
+      Object.keys(q.options).forEach(key => {
+        const optionWrapper = document.createElement('div');
+        optionWrapper.className = "relative";
+
+        optionWrapper.innerHTML = `
+          <input type="radio" name="option" id="opt-${key}" value="${key}" class="hidden" onchange="selectOption('${key}')">
+          <label for="opt-${key}" class="flex items-start p-3.5 border-2 border-slate-200 rounded-xl cursor-pointer hover:bg-slate-50 transition text-slate-700 font-medium leading-relaxed">
+            <span class="w-7 h-7 flex items-center justify-center rounded-lg bg-slate-100 text-slate-600 font-bold mr-3 text-sm shrink-0">${key}</span>
+            <span class="mt-0.5">${q.options[key]}</span>
+          </label>
+        `;
+        optionsContainer.appendChild(optionWrapper);
+      });
+    }
+
+    // 作答邏輯
+    function selectOption(key) {
+      if (selectedOption !== null) return;
+
+      selectedOption = key;
+      const q = activeQuestions[currentIndex];
+      const isCorrect = (key === q.answer);
+
+      if (isCorrect) {
+        correctAnswersCount++;
+      } else {
+        wrongAnswersCount++;
+      }
+
+      userRecords.push({
+        questionData: q,
+        userAnswer: key,
+        isCorrect: isCorrect
+      });
+
+      Object.keys(q.options).forEach(optKey => {
+        const radioEl = document.getElementById(`opt-${optKey}`);
+        const labelEl = radioEl.nextElementSibling;
+        radioEl.disabled = true;
+
+        if (optKey === q.answer) {
+          labelEl.className = "flex items-start p-3.5 border-2 border-emerald-500 bg-emerald-50 text-emerald-900 rounded-xl font-medium leading-relaxed";
+          labelEl.querySelector('span').className = "w-7 h-7 flex items-center justify-center rounded-lg bg-emerald-600 text-white font-bold mr-3 text-sm shrink-0";
+        } else if (optKey === key && !isCorrect) {
+          labelEl.className = "flex items-start p-3.5 border-2 border-rose-500 bg-rose-50 text-rose-900 rounded-xl font-medium leading-relaxed";
+          labelEl.querySelector('span').className = "w-7 h-7 flex items-center justify-center rounded-lg bg-rose-600 text-white font-bold mr-3 text-sm shrink-0";
+        } else {
+          labelEl.classList.add('opacity-50');
+        }
+      });
+
+      const feedbackContainer = document.getElementById('feedback-container');
+      const feedbackStatus = document.getElementById('feedback-status');
+      const explanationText = document.getElementById('explanation-text');
+
+      feedbackContainer.classList.remove('hidden');
+
+      if (isCorrect) {
+        feedbackContainer.className = "my-6 p-4 rounded-xl border border-emerald-200 bg-emerald-50/80";
+        feedbackStatus.className = "flex items-center space-x-2 font-bold mb-2 text-base text-emerald-700";
+        feedbackStatus.innerHTML = `<i class="fa-solid fa-circle-check text-xl"></i><span>回答正確！</span>`;
+      } else {
+        feedbackContainer.className = "my-6 p-4 rounded-xl border border-rose-200 bg-rose-50/80";
+        feedbackStatus.className = "flex items-center space-x-2 font-bold mb-2 text-base text-rose-700";
+        feedbackStatus.innerHTML = `<i class="fa-solid fa-circle-xmark text-xl"></i><span>回答錯誤！正確答案為 (${q.answer})</span>`;
+      }
+
+      explanationText.innerText = q.explanation || "無詳細解析";
+
+      document.getElementById('next-btn').disabled = false;
+      document.getElementById('explanation-btn').classList.remove('hidden');
+    }
+
+    function toggleExplanation() {
+      const feedbackContainer = document.getElementById('feedback-container');
+      feedbackContainer.classList.toggle('hidden');
+    }
+
+    function nextQuestion() {
+      if (currentIndex < activeQuestions.length - 1) {
+        currentIndex++;
+        renderQuestion();
+      } else {
+        showResult();
+      }
+    }
+
+    // 顯示結果與錯題大鍋菜
+    function showResult() {
+      document.getElementById('quiz-card').classList.add('hidden');
+      document.getElementById('result-card').classList.remove('hidden');
+
+      const totalNum = activeQuestions.length;
+      const score = Math.round((correctAnswersCount / totalNum) * 100);
+
+      document.getElementById('final-score').innerText = score;
+      document.getElementById('result-total-num').innerText = totalNum;
+      document.getElementById('result-correct-num').innerText = correctAnswersCount;
+      document.getElementById('result-wrong-num').innerText = wrongAnswersCount;
+
+      const wrongContainer = document.getElementById('wrong-questions-container');
+      wrongContainer.innerHTML = '';
+
+      const wrongRecords = userRecords.filter(r => !r.isCorrect);
+
+      if (wrongRecords.length === 0) {
+        wrongContainer.innerHTML = `
+          <div class="text-center py-12 bg-slate-50 rounded-2xl border border-dashed border-slate-200">
+            <i class="fa-solid fa-face-smile-beam text-5xl text-emerald-500 mb-3"></i>
+            <h4 class="text-lg font-bold text-slate-700">太棒了！全對無錯題</h4>
+            <p class="text-sm text-slate-400 mt-1">您在此次農民組織與農業推廣測驗中獲得滿分！</p>
+          </div>
+        `;
+      } else {
+        wrongRecords.forEach((item, idx) => {
+          const q = item.questionData;
+          const wrongCard = document.createElement('div');
+          wrongCard.className = "bg-slate-50 border border-slate-200 rounded-2xl p-5 shadow-sm";
+
+          wrongCard.innerHTML = `
+            <div class="flex items-start justify-between gap-2 mb-3">
+              <span class="bg-rose-100 text-rose-800 text-xs font-bold px-2.5 py-1 rounded-md">錯題 #${idx + 1} (原題號 #${q.id})</span>
+            </div>
+            <h4 class="font-bold text-slate-800 text-base mb-3 leading-relaxed whitespace-pre-line">${q.question}</h4>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-2 mb-4 text-sm">
+              <div class="p-2.5 rounded-lg bg-rose-50 border border-rose-100 text-rose-900">
+                <span class="font-bold">您的答案：</span> (${item.userAnswer}) ${q.options[item.userAnswer]}
+              </div>
+              <div class="p-2.5 rounded-lg bg-emerald-50 border border-emerald-100 text-emerald-900">
+                <span class="font-bold">正確答案：</span> (${q.answer}) ${q.options[q.answer]}
+              </div>
+            </div>
+
+            <div class="bg-white p-3.5 rounded-xl border border-slate-200 text-sm text-slate-600 leading-relaxed whitespace-pre-line">
+              <div class="font-bold text-slate-700 mb-1"><i class="fa-solid fa-lightbulb text-amber-500 mr-1.5"></i>詳細解析：</div>
+              ${q.explanation}
+            </div>
+          `;
+
+          wrongContainer.appendChild(wrongCard);
+        });
+      }
+    }
+
+    function resetQuiz() {
+      document.getElementById('result-card').classList.add('hidden');
+      document.getElementById('setup-card').classList.remove('hidden');
+    }
+  </script>
+</body>
+</html>
